@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   AssignTicketDto,
@@ -28,49 +27,34 @@ export class TicketsService {
     return this.repository.findAll();
   }
 
-  findOne(id: string): Ticket {
-    const ticket = this.repository.findById(id);
+  async findOne(id: string): Promise<Ticket> {
+    const ticket = await this.repository.findById(id);
     if (!ticket) throw new NotFoundException('Tiket tidak ditemukan');
     return ticket;
   }
 
   create(dto: CreateTicketDto) {
-    const now = new Date();
-    const sequence = String(this.repository.count() + 1).padStart(6, '0');
-
-    return this.repository.save({
-      ...dto,
-      id: randomUUID(),
-      ticketNumber: `NXD-${now.getFullYear()}-${sequence}`,
-      status: 'OPEN',
-      technicianEmail: null,
-      createdAt: now,
-      updatedAt: now,
-    });
+    return this.repository.create(dto);
   }
 
-  assign(id: string, { technicianEmail }: AssignTicketDto) {
-    const ticket = this.findOne(id);
+  async assign(id: string, { technicianEmail }: AssignTicketDto) {
+    const ticket = await this.findOne(id);
     if (ticket.status === 'RESOLVED' || ticket.status === 'CLOSED') {
       throw new ConflictException('Tiket yang sudah selesai tidak bisa ditugaskan');
     }
 
     const needsStatusChange = ticket.status === 'OPEN' || ticket.status === 'REOPENED';
-    return this.update(ticket, {
+    return this.repository.update(id, {
       technicianEmail,
       status: needsStatusChange ? 'ASSIGNED' : ticket.status,
     });
   }
 
-  changeStatus(id: string, { status }: ChangeStatusDto) {
-    const ticket = this.findOne(id);
+  async changeStatus(id: string, { status }: ChangeStatusDto) {
+    const ticket = await this.findOne(id);
     if (!ALLOWED_TRANSITIONS[ticket.status].includes(status)) {
       throw new ConflictException(`Status ${ticket.status} tidak bisa diubah ke ${status}`);
     }
-    return this.update(ticket, { status });
-  }
-
-  private update(ticket: Ticket, changes: Partial<Ticket>) {
-    return this.repository.save({ ...ticket, ...changes, updatedAt: new Date() });
+    return this.repository.update(id, { status });
   }
 }

@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum TicketStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  WAITING
+  RESOLVED
+  CLOSED
+  REOPENED
+}
+
+model Ticket {
+  id              String       @id @default(uuid())
+  number          Int          @unique @default(autoincrement())
+  title           String
+  description     String
+  category        String
+  priority        Priority
+  status          TicketStatus @default(OPEN)
+  reporterEmail   String
+  technicianEmail String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@map("tickets")
+}

@@ -1,6 +1,12 @@
+import type { ReactNode } from 'react'
 import type { Ticket } from '../types/ticket'
 
-export default function TicketList({ tickets }: { tickets: Ticket[] }) {
+type TicketListProps = {
+  tickets: Ticket[]
+  renderActions?: (ticket: Ticket) => ReactNode
+}
+
+export default function TicketList({ tickets, renderActions }: TicketListProps) {
   if (tickets.length === 0) return <p className="text-brand-100">Belum ada tiket.</p>
 
   return (
@@ -12,6 +18,10 @@ export default function TicketList({ tickets }: { tickets: Ticket[] }) {
           <p className="text-sm text-brand-100">
             {ticket.category} | {ticket.priority} | {ticket.status}
           </p>
+          {ticket.technicianEmail && (
+            <p className="text-sm text-brand-100">Teknisi: {ticket.technicianEmail}</p>
+          )}
+          {renderActions?.(ticket)}
         </li>
       ))}
     </ul>

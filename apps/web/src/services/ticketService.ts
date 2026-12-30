@@ -17,3 +17,17 @@ export const createTicket = (ticket: NewTicket) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(ticket),
   })
+
+export const assignTicket = (id: string, technicianEmail: string) =>
+  request<Ticket>(`${TICKETS_URL}/${id}/assign`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ technicianEmail }),
+  })
+
+export const changeStatus = (id: string, status: string) =>
+  request<Ticket>(`${TICKETS_URL}/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  })

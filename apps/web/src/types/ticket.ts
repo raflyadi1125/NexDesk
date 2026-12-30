@@ -14,5 +14,6 @@ export type Ticket = NewTicket & {
   id: string
   ticketNumber: string
   status: string
+  technicianEmail: string | null
   createdAt: string
 }
